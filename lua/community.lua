@@ -12,5 +12,6 @@ return {
   { import = "astrocommunity.pack.python.isort" },
   { import = "astrocommunity.pack.cpp" },
   { import = "astrocommunity.pack.rust" },
+  { import = "astrocommunity.code-runner.overseer-nvim" },
   -- import/override with your plugins folder
 }

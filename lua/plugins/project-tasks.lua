@@ -36,6 +36,10 @@ local function run_cmake(command)
 end
 
 local function project_tasks()
+  local template_tasks = require "template_tasks"
+  local template_root = template_tasks.find_root()
+  if template_root then return template_tasks.open(template_root) end
+
   local cwd = vim.uv.cwd()
   local cargo_root = vim.fs.root(0, "Cargo.toml") or vim.fs.root(vim.fn.getcwd(), "Cargo.toml")
   local actions = {}
@@ -90,11 +94,20 @@ return {
       cmake_executor = { name = "overseer" },
       cmake_runner = { name = "overseer" },
     },
+    config = function(_, opts)
+      local cmake = require "cmake-tools"
+      local regenerate_on_save = cmake.create_regenerate_on_save_autocmd
+      cmake.create_regenerate_on_save_autocmd = function()
+        -- The template already manages configuration and the clangd database through its CLI.
+        if not require("template_tasks").is_root(vim.uv.cwd()) then regenerate_on_save() end
+      end
+      cmake.setup(opts)
+    end,
   },
   {
     "AstroNvim/astrocore",
     opts = {
-      commands = { ProjectTasks = { project_tasks, desc = "Show CMake and Cargo tasks" } },
+      commands = { ProjectTasks = { project_tasks, desc = "Show project tasks" } },
       mappings = { n = { ["<Leader>Mp"] = { "<Cmd>ProjectTasks<CR>", desc = "Project tasks" } } },
     },
   },

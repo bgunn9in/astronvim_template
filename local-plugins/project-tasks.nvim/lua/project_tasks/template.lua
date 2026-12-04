@@ -9,7 +9,7 @@ function M.is_root(path)
 end
 
 function M.find_root()
-  if M.is_root(vim.b.template_root) then return vim.b.template_root end
+  if M.is_root(vim.b.project_tasks_root) then return vim.b.project_tasks_root end
   local root = vim.fs.root(0, "gram-project.json")
   if M.is_root(root) then return root end
   root = vim.fs.root(vim.fn.getcwd(), "gram-project.json")
@@ -66,7 +66,7 @@ local function run(root, definition)
   if not task:start() then return end
 
   local buf = task:get_bufnr()
-  if buf then vim.b[buf].template_root = root end
+  if buf then vim.b[buf].project_tasks_root = root end
   overseer.open { enter = false }
   if interactive[action] then
     task:open_output "horizontal"

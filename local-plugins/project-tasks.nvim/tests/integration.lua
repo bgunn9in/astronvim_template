@@ -1,8 +1,10 @@
 -- Windows integration checks. Uses only the plugins in LAZYROOT and fresh scratch projects.
 local plugin = vim.fs.dirname(vim.fs.dirname(vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p")))
-local tmp = vim.fs.normalize(vim.fn.tempname())
+local tmp = vim.fn.tempname()
 local initial_dir = vim.uv.cwd()
 vim.fn.mkdir(tmp, "p")
+-- Resolve the same physical path for Neovim, Cargo and CMake on Windows.
+tmp = vim.fs.normalize(assert(vim.uv.fs_realpath(tmp)))
 local lazy = vim.env.LAZYROOT or vim.fn.stdpath "data" .. "/lazy"
 for _, key in ipairs { "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME" } do
 	vim.env[key] = tmp
@@ -17,6 +19,8 @@ for _, n in ipairs { "plenary.nvim", "cmake-tools.nvim", "overseer.nvim" } do
 end
 local pt = require "project_tasks"
 local state = require "project_tasks.state"
+local state_dir = vim.fn.stdpath "state"
+assert(state.inside(state_dir, tmp), ("State directory %s is outside %s"):format(state_dir, tmp))
 local project = require "project_tasks.project"
 local runner = require "project_tasks.runner"
 

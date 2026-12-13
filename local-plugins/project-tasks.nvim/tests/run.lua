@@ -1,8 +1,10 @@
 -- Run from project-tasks.nvim with nvim --headless -u NONE -i NONE -l tests/run.lua
 local plugin = vim.fs.dirname(vim.fs.dirname(vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p")))
 vim.opt.runtimepath:prepend(plugin)
-local tmp = vim.fs.normalize(vim.fn.tempname())
+local tmp = vim.fn.tempname()
 vim.fn.mkdir(tmp, "p")
+-- Resolve Windows short names and junctions before deriving not-yet-created XDG paths.
+tmp = vim.fs.normalize(assert(vim.uv.fs_realpath(tmp)))
 vim.env.XDG_STATE_HOME = tmp
 vim.env.XDG_CACHE_HOME = tmp
 local root = tmp .. "/Example Тест"
@@ -29,7 +31,8 @@ local function open(file)
 end
 local function get() return project.load(project.detect()) end
 local function run()
-	assert(state.inside(vim.fn.stdpath "state", tmp))
+	local state_dir = vim.fn.stdpath "state"
+	assert(state.inside(state_dir, tmp), ("State directory %s is outside %s"):format(state_dir, tmp))
 	local src = root .. "/projects/Core/main.cpp"
 	local foreign = other .. "/src/main.rs"
 	write(src, "old")

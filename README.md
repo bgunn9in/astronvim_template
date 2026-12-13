@@ -154,6 +154,7 @@ NVIM_APPNAME=astro-trial nvim
 - При форматировании файла Python через `Space l f` или `:Format` сначала запускается isort, затем Black. На каждый инструмент отводится до 10 секунд. В выделенном фрагменте работает только Black.
 - На Windows при запуске Python через `F5` отладчик ждёт до 30 секунд, прежде чем предупредить о задержке ответа debugpy. Это предупреждение не останавливает сеанс. Если точка останова так и не сработала, открой `:DapShowLog`.
 - Версия `rustaceanvim` закреплена в [настройках плагина](lua/plugins/rustaceanvim.lua) и [lazy-lock.json](lazy-lock.json). Если в старом профиле осталась другая версия, выполни `:Lazy update rustaceanvim` и перезапусти Neovim.
+- Если после обновления конфигурации в старом профиле осталась другая версия Snacks, выполни `:Lazy restore snacks.nvim` и перезапусти Neovim. При обновлении самого Snacks меняй версию в [настройках плагина](lua/plugins/snacks.lua) и коммит в [lazy-lock.json](lazy-lock.json) вместе.
 
 </details>
 

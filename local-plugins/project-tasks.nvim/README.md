@@ -27,4 +27,4 @@ Open ordinary CMake projects with the working directory set to their root. For C
 
 ## Create a project
 
-Run `:ProjectCreate` to open the generator's interactive dialog. The same action appears in the task picker outside a project. With Git available, the plugin downloads a pinned revision of [gram-cmake-template](https://github.com/bgunn9in/gram-cmake-template) on first use and retains it under `stdpath("data")/project-tasks.nvim/cmake-template`. Run `:ProjectTemplateInstall` to download it before going offline. Project creation requires Python 3.10 or later on `PATH`.
+Run `:ProjectCreate` and choose **C++**, **Rust**, or **C++ + Rust**. The generator's interactive dialog then offers the target types for that choice. The same action appears in the task picker outside a project. With Git available, the plugin downloads a pinned revision of [gram-cmake-template](https://github.com/bgunn9in/gram-cmake-template) on first use and retains it under `stdpath("data")/project-tasks.nvim/cmake-template`. Run `:ProjectTemplateInstall` to download it before going offline. Project creation requires Python 3.10 or later on `PATH`.

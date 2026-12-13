@@ -79,7 +79,7 @@ function M.install()
   ensure_installed(function(directory) vim.notify("CMake template available at " .. directory) end)
 end
 
-function M.create()
+local function create_with_language(language, cwd)
   local interpreters = vim.fn.has "win32" == 1 and { "python", "python3" } or { "python3", "python" }
   local python = vim.fn.exepath(interpreters[1])
   if python == "" then python = vim.fn.exepath(interpreters[2]) end
@@ -88,12 +88,17 @@ function M.create()
     return
   end
 
-  local cwd = vim.fn.getcwd()
+  local script = vim.api.nvim_get_runtime_file("scripts/project-tasks/create.py", false)[1]
+  if not script then
+    vim.notify("The project-tasks.nvim creation script is missing", vim.log.levels.ERROR)
+    return
+  end
+
   ensure_installed(function(directory)
     local overseer = require "overseer"
     local task = overseer.new_task {
       name = "Create CMake template project",
-      cmd = { python, "-B", "-u", vim.fs.joinpath(directory, "create_project.py"), "create" },
+      cmd = { python, "-B", "-u", script, directory, language },
       cwd = cwd,
       env = { PYTHONIOENCODING = "utf-8" },
       strategy = { "jobstart", use_terminal = true },
@@ -102,6 +107,20 @@ function M.create()
     overseer.open { enter = false }
     task:open_output "horizontal"
     vim.cmd.startinsert()
+  end)
+end
+
+function M.create()
+  local cwd = vim.fn.getcwd()
+  vim.ui.select({
+    { id = "cpp", label = "C++" },
+    { id = "rust", label = "Rust" },
+    { id = "mixed", label = "C++ + Rust" },
+  }, {
+    prompt = "Project language",
+    format_item = function(language) return language.label end,
+  }, function(language)
+    if language then create_with_language(language.id, cwd) end
   end)
 end
 

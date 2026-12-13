@@ -1,0 +1,64 @@
+name: Project tasks on Windows
+on:
+  push:
+    paths:
+      - "local-plugins/project-tasks.nvim/**"
+      - "lua/plugins/project-tasks.lua"
+      - "lazy-lock.json"
+      - ".github/workflows/project-tasks.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  project-tasks:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Neovim
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'nvim-win64.zip'
+          Invoke-WebRequest 'https://github.com/neovim/neovim/releases/download/v0.12.7/nvim-win64.zip' -OutFile $zip
+          Expand-Archive -LiteralPath $zip -DestinationPath $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP 'nvim-win64/bin' | Out-File $env:GITHUB_PATH -Append
+      - name: Test without plugins
+        working-directory: local-plugins/project-tasks.nvim
+        run: |
+          nvim --version
+          nvim --headless -u NONE -i NONE -n -l tests/run.lua
+          if ($LASTEXITCODE) { throw 'Unit tests failed' }
+      - name: Install plugin revisions from lazy-lock.json
+        run: |
+          $plugins = @{
+            'plenary.nvim' = 'nvim-lua/plenary.nvim'
+            'cmake-tools.nvim' = 'Civitasv/cmake-tools.nvim'
+            'overseer.nvim' = 'stevearc/overseer.nvim'
+          }
+          $lock = Get-Content -Raw -LiteralPath lazy-lock.json | ConvertFrom-Json -AsHashtable
+          $lazy = Join-Path $env:RUNNER_TEMP 'lazy'
+          foreach ($plugin in $plugins.Keys) {
+            $sha = $lock[$plugin].commit
+            if ($sha -notmatch '^[a-f0-9]{40}$') { throw "Invalid lock for $plugin" }
+            $dir = Join-Path $lazy $plugin
+            git init -q $dir
+            git -C $dir fetch --depth=1 "https://github.com/$($plugins[$plugin]).git" $sha
+            if ($LASTEXITCODE) { throw "Cannot fetch $plugin" }
+            git -C $dir checkout -q --detach FETCH_HEAD
+            if ($LASTEXITCODE) { throw "Cannot check out $plugin" }
+          }
+          "LAZYROOT=$lazy" | Out-File $env:GITHUB_ENV -Append
+      - name: Build and test CMake and Cargo projects
+        working-directory: local-plugins/project-tasks.nvim
+        run: |
+          cmake --version
+          cargo --version
+          nvim --headless -u NONE -i NONE -n -l tests/integration.lua
+          if ($LASTEXITCODE) { throw 'Integration tests failed' }

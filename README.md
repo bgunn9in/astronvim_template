@@ -1,34 +1,92 @@
-# AstroNvim Template
+# AstroNvim для Lua, Python, C++ и Rust
 
-**NOTE:** This is for AstroNvim v7+
+Конфигурация [AstroNvim v7](https://github.com/AstroNvim/AstroNvim) для Windows Terminal. В одном меню можно создать проект, выбрать цель сборки, запустить приложение и проверить тесты. Меню открывается по `Space M p`.
 
-A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
+**[Открыть справочник в PDF](docs/astronvim-spravochnik.pdf)** · [Версия для Word (DOCX)](docs/astronvim-spravochnik.docx)
 
-## 🛠️ Installation
+| Страницы | Что разобрано в справочнике |
+| --- | --- |
+| 1–2 | Режимы, поиск, перемещение, редактирование, буферы и окна |
+| 3–4 | Замена отступов, подсветка пробелов и работа с файлами в Neo-tree |
+| 5–8 | Задачи CMake и Cargo, языковые серверы, отладка через debugpy и CodeLLDB |
+| 9–11 | Практикум. Создаём проект C++, добавляем библиотеку Core с тестом и запускаем тесты Rust |
 
-#### Make a backup of your current nvim and shared folder
+## Установка
 
-```shell
-mv ~/.config/nvim ~/.config/nvim.bak
-mv ~/.local/share/nvim ~/.local/share/nvim.bak
-mv ~/.local/state/nvim ~/.local/state/nvim.bak
-mv ~/.cache/nvim ~/.cache/nvim.bak
-```
+Конфигурация проверена с Neovim 0.12.7. Для первого запуска нужны Git и доступ к GitHub. Для поиска по тексту установи `ripgrep`, а для значков выбери в терминале шрифт Nerd Font.
 
-#### Create a new user repository from this template
+### Windows и PowerShell
 
-Press the "Use this template" button above to create a new repository to store your user configuration.
+Если папка `$env:LOCALAPPDATA\nvim` пуста или ещё не создана, выполни в PowerShell следующие команды.
 
-You can also just clone this repository directly if you do not want to track your user configuration in GitHub.
-
-#### Clone the repository
-
-```shell
-git clone https://github.com/bgunn9in/astronvim_template ~/.config/nvim
-```
-
-#### Start Neovim
-
-```shell
+```powershell
+git clone https://github.com/bgunn9in/astronvim_template.git "$env:LOCALAPPDATA\nvim"
 nvim
 ```
+
+<details>
+<summary>Как попробовать рядом с уже установленной конфигурацией</summary>
+
+Открой новую вкладку PowerShell. Укажи отдельное имя профиля, чтобы Neovim хранил его настройки и плагины в собственных папках.
+
+```powershell
+$env:NVIM_APPNAME = "astro-trial"
+git clone https://github.com/bgunn9in/astronvim_template.git "$env:LOCALAPPDATA\astro-trial"
+nvim
+```
+
+В этой вкладке для повторного запуска достаточно `nvim`. Закрой вкладку, чтобы вернуться к привычному профилю.
+
+</details>
+
+<details>
+<summary>Linux и macOS</summary>
+
+Для отдельного профиля выполни команды в Bash или Zsh.
+
+```sh
+git clone https://github.com/bgunn9in/astronvim_template.git "${XDG_CONFIG_HOME:-$HOME/.config}/astro-trial"
+NVIM_APPNAME=astro-trial nvim
+```
+
+Для установки в стандартную папку сначала сделай резервную копию существующей конфигурации. Замени `astro-trial` в пути на `nvim` и запускай редактор командой `nvim`. Настройки запуска отладчиков в этом репозитории проверены в Windows.
+
+</details>
+
+При первом запуске дождись установки плагинов. Команда `:Lazy` покажет плагины, `:Mason` — языковые инструменты. Для диагностики запусти `:checkhealth`. Наборы для языков подключены через [AstroCommunity](lua/community.lua).
+
+## Первый проект
+
+Для мастера нужны Python 3.10+ и Git в `PATH`. Для сборки проектов из шаблона в Windows установи CMake 3.26.4+, Ninja и MSVC x64 с Windows SDK. Если проект содержит код на Rust, установи Rust через `rustup`. Файл `rust-toolchain.toml` в корне проекта задаёт версию компилятора и список компонентов.
+
+1. Запусти `nvim` в папке, где будет лежать проект. Проверь путь командой `:pwd`.
+2. Введи `:ProjectCreate`. Выбери **C++**, **Rust** или **C++ + Rust**. Для консольного приложения на C++ выбери `console`, для Rust — `rust-console`.
+3. Подтверди создание. После сообщения «Создан проект» нажми `Ctrl+\`, затем `Ctrl+n` и выполни `:close`. Панель задач можно скрыть через `Space M t`.
+4. Перейди в каталог проекта командой `:cd имя_проекта` и открой исходный файл. Например, для приложения C++ с именем `Application` выполни `:edit projects/Application/sources/main.cpp`.
+5. Нажми `Space M p` и выбери **CMake: Конфигурировать Debug**. Когда Overseer покажет `SUCCESS`, снова открой меню и выбери **Проект: Собрать и запустить**.
+
+При первом создании [project-tasks.nvim](local-plugins/project-tasks.nvim/README.md) загружает закреплённую версию [CMake-шаблона для Gram](https://github.com/bgunn9in/gram-cmake-template). Команда `:ProjectTemplateInstall` скачивает её заранее. В созданном проекте меню читает задачи из `.gram/tasks.jsonc`.
+
+Для существующего проекта CMake запусти редактор из папки с `CMakeLists.txt`. Для Cargo открой файл внутри проекта с `Cargo.toml`. То же меню `Space M p` покажет доступные задачи.
+
+## Основные клавиши
+
+Нажми `Esc` и вводи клавиши по очереди. В сочетании `Space M p` заглавную `M` вводи через `Shift+M`.
+
+| Клавиши | Действие |
+| --- | --- |
+| `Space e` | Открыть или закрыть дерево файлов |
+| `Space f f` / `Space f w` | Найти файл по имени или текст в проекте |
+| `Space M p` / `:ProjectTasks` | Открыть меню проекта |
+| `Space M t` / `Space M a` | Показать панель Overseer или выбрать действие для задачи |
+| `F9` / `F5` | Переключить точку останова / запустить или продолжить отладку |
+| `F10` / `F11` | Сделать шаг без захода в функцию или с заходом |
+| `Space b t` / `Space b T` | Заменить отступы на табы или пробелы во всём файле либо в выделенных строках |
+| `Space u W` / `Space u I` | Переключить видимость пробелов и табов или проверить отступы |
+| `Space l f` / `Space u f` | Отформатировать файл или переключить форматирование при сохранении в текущем буфере |
+
+## Отступы и форматирование
+
+По умолчанию редактор вставляет табы с шагом в четыре колонки. В YAML остаются пробелы. Индикатор `TAB:4` показывает режим ввода. Если рядом появился `MIXED`, нажми `Space u I`, чтобы найти строки с разными отступами.
+
+[Автоформатирование](lua/plugins/language-formatting.lua) включено для Lua в самой конфигурации и для C, C++ и Rust в проектах шаблона с совместимыми настройками. После преобразования отступов через `Space b t` или `Space b T` оно отключается в текущем буфере, чтобы сохранить выбранный стиль. В Python форматирование запускается вручную. Black заменяет отступы на пробелы.
